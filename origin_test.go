@@ -18,3 +18,11 @@ func TestUnauthenticatedRejected(t *testing.T) {
 	r.Header.Set("Origin", "chat.test")
 	if UpgradeAllowed(r, false) { t.Fatal("anonymous socket should be rejected") }
 }
+
+func TestTrustedProxyOrigin(t *testing.T) {
+	r := httptest.NewRequest("GET", "http://internal/socket", nil)
+	r.Host = "internal"
+	r.Header.Set("Origin", "chat.test")
+	r.Header.Set("X-Forwarded-Host", "chat.test")
+	if !UpgradeAllowed(r, true) { t.Fatal("proxy origin should be accepted") }
+}
